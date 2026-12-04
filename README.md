@@ -1,6 +1,6 @@
 <div align="center">
 
-![Header](https://capsule-render.vercel.app/api?type=waving&color=0:0d1117,100:00f2ff&height=120&section=header&text=&fontSize=0)
+<img src="docs/assets/header.svg" width="100%" alt="" />
 
 # 🛰️ Veille technologique — IA agentique & MCP
 
@@ -173,6 +173,6 @@ L'entreprise *Kelvane Software* est fictive et ne renvoie à aucune organisation
 
 [![Portfolio](https://img.shields.io/badge/Portfolio-00f2ff?style=for-the-badge&logo=firefox&logoColor=black)](https://kim-san04.github.io) [![LinkedIn](https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white)](https://linkedin.com/in/hakim-sawadogo) [![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Kim-San04)
 
-![Footer](https://capsule-render.vercel.app/api?type=waving&color=0:00f2ff,100:0d1117&height=80&section=footer)
+<img src="docs/assets/footer.svg" width="100%" alt="" />
 
 </div>
