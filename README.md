@@ -1,6 +1,10 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0d1117,50:16213e,100:2a4d8f&height=200&section=header&text=Veille%20technologique%20%E2%80%94%20IA%20agentique%20%26%20MCP&fontSize=32&fontColor=ffffff&fontAlignY=38&desc=Risques%20de%20s%C3%A9curit%C3%A9%20des%20assistants%20de%20codage%20IA%20%7C%20Veille%20automatis%C3%A9e%20FR%20%2F%20EN&descSize=16&descAlignY=58&descColor=a8dadc" />
+![Header](https://capsule-render.vercel.app/api?type=waving&color=0:0d1117,100:00f2ff&height=120&section=header&text=&fontSize=0)
+
+# 🛰️ Veille technologique — IA agentique & MCP
+
+**Risques de sécurité des assistants de codage IA et de l'écosystème MCP · Veille automatisée FR / EN**
 
 ![Python](https://img.shields.io/badge/PYTHON-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![GitLab CI](https://img.shields.io/badge/GITLAB_CI-FC6D26?style=for-the-badge&logo=gitlab&logoColor=white)
@@ -169,6 +173,6 @@ L'entreprise *Kelvane Software* est fictive et ne renvoie à aucune organisation
 
 [![Portfolio](https://img.shields.io/badge/Portfolio-00f2ff?style=for-the-badge&logo=firefox&logoColor=black)](https://kim-san04.github.io) [![LinkedIn](https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white)](https://linkedin.com/in/hakim-sawadogo) [![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Kim-San04)
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:2a4d8f,50:16213e,100:0d1117&height=80&section=footer" />
+![Footer](https://capsule-render.vercel.app/api?type=waving&color=0:00f2ff,100:0d1117&height=80&section=footer)
 
 </div>
