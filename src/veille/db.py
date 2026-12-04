@@ -37,6 +37,10 @@ CREATE TABLE IF NOT EXISTS prompt_log (
     prompt_ref TEXT NOT NULL,        -- which prompt template + article url
     input_tokens INTEGER, output_tokens INTEGER, cost_usd REAL, outcome TEXT, human_validation TEXT
 );
+CREATE TABLE IF NOT EXISTS seen (h TEXT PRIMARY KEY);   -- hash of every URL ever fetched: makes 'new' and 'total collected' truthful
+CREATE TABLE IF NOT EXISTS translations (
+    url TEXT NOT NULL, src_hash TEXT NOT NULL, fr TEXT NOT NULL, model TEXT, created_at TEXT, PRIMARY KEY (url, src_hash)
+);
 CREATE TABLE IF NOT EXISTS runs (
     id INTEGER PRIMARY KEY, started_at TEXT, collector TEXT, fetched INTEGER, inserted INTEGER, error TEXT
 );

@@ -3,3 +3,8 @@ __pycache__/
 *.pyc
 data/veille.db
 .env
+data/pending_translation.json
+data/pending_translation.fr.json
+
+# Instantanés de textes tiers : non publiés
+data/evidence/

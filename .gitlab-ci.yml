@@ -23,5 +23,10 @@ collect:
     - uv sync
     - uv run veille import
     - uv run veille collect --days 2
+    # Unattended drafting of source sheets for alerts and French sources. Only runs if the masked CI/CD variable
+    # ANTHROPIC_API_KEY exists; hard spending caps are enforced by the program (0.20 USD per day, 8 USD in total).
+    - if [ -n "${ANTHROPIC_API_KEY:-}" ]; then uv run veille autosheet; else echo "autosheet disabled (no ANTHROPIC_API_KEY variable)"; fi
     - uv run veille export
+    - uv run veille render --no-api   # refreshes data/sheets/ (new relevant articles to review); never calls the API
+    - uv run veille digest
     - bash scripts/push_data.sh

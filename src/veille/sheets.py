@@ -18,7 +18,7 @@ import trafilatura
 
 MODEL = "claude-sonnet-5-5"
 PRICE_IN, PRICE_OUT = 2.00 / 1e6, 10.00 / 1e6   # USD per token, Sonnet 5.5 (checked 2026-10)
-MAX_CHARS = 60_000                                # ~15k tokens; truncation is recorded on the sheet
+MAX_CHARS = 150_000                               # ~40k tokens; truncation is recorded on the sheet
 PROMPT_REF = "sheet-v1"
 
 SYSTEM = """You are a research assistant helping a cybersecurity student build a monitoring file on the security risks of agentic AI coding assistants and the Model Context Protocol (MCP) ecosystem.
@@ -89,6 +89,13 @@ def load_env():
 
 
 def norm(t: str) -> str:
+    """Normalise only PDF/typography artefacts before comparing a quote with its source: line-end hyphenation,
+    soft hyphens, typographic apostrophes/quotes, ligatures and whitespace. Nothing semantic is relaxed."""
+    t = t.replace("\u00ad", "")
+    t = re.sub(r"(\w)-\s*\n\s*(\w)", r"\1\2", t)          # "environ-\nnement" -> "environnement"
+    t = re.sub(r"(?<=[a-zà-ÿ])- (?=[a-zà-ÿ])", "", t)            # same, after the text was flattened to one line
+    t = t.translate(str.maketrans({"\u2019": "'", "\u2018": "'", "\u201c": '"', "\u201d": '"', "\u00ab": '"', "\u00bb": '"',
+                                   "\ufb01": "fi", "\ufb02": "fl", "\ufb00": "ff", "\u00a0": " "}))
     return re.sub(r"\s+", " ", t).casefold()
 
 
@@ -163,3 +170,53 @@ def make_sheet(con, client, article) -> dict:
                  f"automatic check: {ok}/{total} quotes found in source; human review pending"))
     con.commit()
     return {"status": "ok", "cost": cost, "quotes": f"{ok}/{total}", "kind": kind}
+
+
+def reverify(con) -> int:
+    """Recompute quote checks for sheets whose source text is stored locally (supplied documents)."""
+    n = 0
+    for r in con.execute("SELECT s.url, s.sheet, a.summary FROM sheets s JOIN articles a USING(url) "
+                         "WHERE s.text_kind='supplied_document'").fetchall():
+        d = json.loads(r["sheet"])
+        ok, total = verify(d, r["summary"], r["url"])
+        con.execute("UPDATE sheets SET sheet=?, quotes_ok=?, quotes_total=? WHERE url=?",
+                    (json.dumps(d, ensure_ascii=False), ok, total, r["url"]))
+        n += 1
+    con.commit()
+    return n
+
+
+EVIDENCE_DIR = Path(__file__).resolve().parents[2] / "data" / "evidence"
+
+
+def preserve(con, row, archive: bool = False) -> dict:
+    """Evidence preservation for one sheet: text snapshot + SHA-256 + retrieval date + quote re-check, optional public archive.
+    The snapshot is the text as retrieved NOW (a page may change after the sheet was drafted); every check is appended to
+    sheet['evidence'], nothing is overwritten, so a change between two retrievals stays visible."""
+    import hashlib
+    art = con.execute("SELECT * FROM articles WHERE url=?", (row["url"],)).fetchone()
+    text, kind = fetch_text(art)
+    if len(text) < 200:
+        return {"status": "no text"}
+    sheet = json.loads(row["sheet"])
+    sha = hashlib.sha256(text.encode("utf-8")).hexdigest()
+    now = datetime.now(timezone.utc).isoformat()
+    ok, total = verify(sheet, text, f"{row['url']} {art['title']}")
+    EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
+    snap = EVIDENCE_DIR / f"{sha[:16]}.txt"
+    if not snap.exists():
+        snap.write_text(f"URL: {row['url']}\nRetrieved: {now}\nSHA-256: {sha}\nText kind: {kind}\n\n{text}")
+    entry = {"retrieved_at": now, "sha256": sha, "chars": len(text), "text_kind": kind,
+             "quotes_ok": ok, "quotes_total": total, "snapshot": f"data/evidence/{snap.name}"}
+    if archive and kind == "full_text":
+        try:  # Internet Archive "Save Page Now": publishes the URL of a public page to a third-party archive
+            r = requests.get(f"https://web.archive.org/save/{row['url']}", timeout=120, headers={"User-Agent": "veille-bot"})
+            loc = r.headers.get("Content-Location") or ""
+            entry["archive_url"] = f"https://web.archive.org{loc}" if loc.startswith("/web/") else (r.url if "/web/" in r.url else None)
+        except Exception as e:
+            entry["archive_error"] = str(e)[:120]
+    sheet.setdefault("evidence", []).append(entry)
+    con.execute("UPDATE sheets SET sheet=?, quotes_ok=?, quotes_total=? WHERE url=?",
+                (json.dumps(sheet, ensure_ascii=False), ok, total, row["url"]))
+    con.commit()
+    return {"status": "ok", "quotes": f"{ok}/{total}", "sha": sha[:12], "archive": entry.get("archive_url")}

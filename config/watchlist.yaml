@@ -1,0 +1,21 @@
+# Company assets that trigger an ALERT (phase 4). An alert needs ALL of: relevant article, primary source,
+# published in the bulletin window, a security advisory (CVE/GHSA/CERT/CISA/NCSC/vendor advisory), and one asset below in its title.
+# Everything else that is relevant and primary but concerns third-party components goes to "Security advisories to follow".
+alert_assets:
+  - "github copilot"
+  - "copilot"
+  - "\\bcursor (is a code editor|for (windows|macos|linux)|ide|cli|agent)"
+  - "claude code"
+  - "claude desktop"
+  - "mcp python sdk"
+  - "mcp typescript sdk"
+  - "mcp java sdk"
+  - "model context protocol (python|typescript|java|c#|go|rust|kotlin) sdk"
+  - "official (python|typescript|java) sdk"
+  - "modelcontextprotocol"
+advisory_markers:
+  - "cve-20\\d\\d-\\d+"
+  - "ghsa-"
+  - "certfr-"
+  - "alerte"
+  - "advisory"

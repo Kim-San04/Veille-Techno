@@ -49,7 +49,8 @@ def nvd(meta: dict, queries: list[str], since: datetime) -> list[dict]:
                 c = v["cve"]
                 desc = next((d["value"] for d in c.get("descriptions", []) if d["lang"] == "en"), "")
                 out.append(item(f"https://nvd.nist.gov/vuln/detail/{c['id']}", f"{c['id']}: {desc[:120]}",
-                                c.get("published"), desc, meta))
+                                (c.get("published") or "") + "+00:00" if c.get("published") and "+" not in c["published"] else c.get("published"),
+                                desc, meta))
         time.sleep(7)  # NVD public rate limit: 5 requests / 30 s without an API key
     return out
 
